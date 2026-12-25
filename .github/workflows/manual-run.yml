@@ -1,0 +1,68 @@
+name: API automation - manual trigger
+
+# Runs one workspace regression on demand.
+# Required repository secrets: XRAY_CLIENT_ID, XRAY_CLIENT_SECRET, MAIL_USERNAME, MAIL_PASSWORD
+# Required repository variables: NOTIFY_TO, NOTIFY_FROM, MAIL_SERVER
+
+on:
+  workflow_dispatch:
+    inputs:
+      Workspace:
+        type: choice
+        description: Workspace (matches the folder name under services/ and env/)
+        options:
+          - Application2
+          - Application1
+          - Application3
+          - Application4
+          - Application5
+          - Application6
+          - Application7
+        default: Application2
+        required: true
+      FileName:
+        type: string
+        description: Environment / exe_priority_set file name (without .xlsx)
+        default: SAMPLEQA
+        required: true
+
+jobs:
+  api_run:
+    runs-on: [self-hosted, windows]
+    env:
+      XRAY_CLIENT_ID: ${{ secrets.XRAY_CLIENT_ID }}
+      XRAY_CLIENT_SECRET: ${{ secrets.XRAY_CLIENT_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        working-directory: src/com/dst/systems
+        run: |
+          npm install
+          npx playwright install chromium
+
+      - name: Run tests
+        run: ./src/com/dst/systems/${{ github.event.inputs.Workspace }}.bat ${{ github.event.inputs.FileName }}
+
+      - name: Archive test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ github.event.inputs.Workspace }} API Test Results
+          path: ./src/com/dst/systems/services/${{ github.event.inputs.Workspace }}/results
+          retention-days: 7
+
+      - name: Send email
+        if: always()
+        uses: dawidd6/action-send-mail@v3
+        with:
+          server_address: ${{ vars.MAIL_SERVER }}
+          server_port: 25
+          username: ${{ secrets.MAIL_USERNAME }}
+          password: ${{ secrets.MAIL_PASSWORD }}
+          subject: ${{ github.event.inputs.Workspace }} API test run ${{ job.status }} for ${{ github.event.inputs.FileName }}
+          body: |
+            ${{ github.job }} in workflow ${{ github.workflow }} of ${{ github.repository }} finished with status ${{ job.status }}.
+            Results: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          to: ${{ vars.NOTIFY_TO }}
+          from: ${{ vars.NOTIFY_FROM }}

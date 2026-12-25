@@ -1,0 +1,77 @@
+# Test Coverage Dashboard Generation Workflow
+# Runs weekly to update API test coverage counts (collections, requests, data files per workspace and platform)
+# Required repository secrets: MAIL_USERNAME, MAIL_PASSWORD
+# Required repository variables: NOTIFY_TO, NOTIFY_FROM, MAIL_SERVER
+
+name: Test Coverage Dashboard
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 9 * * 1"
+
+env:
+  NODE_VERSION: '18'
+
+jobs:
+  generate-coverage:
+    name: Generate Test Coverage Reports
+    runs-on: [self-hosted, windows]
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Generate Coverage Dashboard
+        run: node testCoverageDashboard.cjs
+
+      - name: Archive Coverage Reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: TestCoverageReports
+          path: |
+            reports/coverage/
+          retention-days: 30
+
+      - name: Check Coverage Summary
+        id: coverage
+        shell: powershell
+        run: |
+          $summaryPath = "reports/coverage/coverage-summary.json"
+          if (Test-Path $summaryPath) {
+            $summary = Get-Content -Path $summaryPath | ConvertFrom-Json
+            echo "TOTAL_COLLECTIONS=$($summary.overall.totalCollections)" >> $env:GITHUB_OUTPUT
+            echo "TOTAL_REQUESTS=$($summary.overall.totalRequests)" >> $env:GITHUB_OUTPUT
+            echo "TOTAL_DATA_FILES=$($summary.overall.totalDataFiles)" >> $env:GITHUB_OUTPUT
+            echo "TOTAL_ENVIRONMENTS=$($summary.overall.totalEnvironments)" >> $env:GITHUB_OUTPUT
+          } else {
+            Write-Error "Coverage summary not found!"
+            exit 1
+          }
+
+      - name: Send Coverage Report Email
+        if: always()
+        uses: dawidd6/action-send-mail@v3
+        with:
+          server_address: ${{ vars.MAIL_SERVER }}
+          server_port: 25
+          username: ${{ secrets.MAIL_USERNAME }}
+          password: ${{ secrets.MAIL_PASSWORD }}
+          subject: API Test Coverage Dashboard Updated - ${{ steps.coverage.outputs.TOTAL_REQUESTS }} Total Requests
+          body: |
+            API Test Coverage Dashboard Update
+
+            Total Collections: ${{ steps.coverage.outputs.TOTAL_COLLECTIONS }}
+            Total API Requests: ${{ steps.coverage.outputs.TOTAL_REQUESTS }}
+            Total Data Files: ${{ steps.coverage.outputs.TOTAL_DATA_FILES }}
+            Total Environments: ${{ steps.coverage.outputs.TOTAL_ENVIRONMENTS }}
+
+            Workflow Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          attachments: reports/coverage/dashboard.html
+          to: ${{ vars.NOTIFY_TO }}
+          from: ${{ vars.NOTIFY_FROM }}

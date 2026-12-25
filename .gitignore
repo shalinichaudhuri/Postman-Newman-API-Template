@@ -1,0 +1,5 @@
+node_modules/
+results/
+.env.local
+src/com/dst/systems/env/**/.env.*
+!src/com/dst/systems/env/**/.env.*.example

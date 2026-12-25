@@ -1,0 +1,7 @@
+[
+  {
+    "itemId": "ITEM-0001",
+    "expectedStatus": 200,
+    "testCaseId": "PROJ-102"
+  }
+]

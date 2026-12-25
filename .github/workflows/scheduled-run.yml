@@ -1,0 +1,58 @@
+name: API automation - scheduled
+
+# Daily regression across a matrix of workspace/environment pairs. Edit the matrix to suit your project.
+# Required repository secrets: XRAY_CLIENT_ID, XRAY_CLIENT_SECRET, MAIL_USERNAME, MAIL_PASSWORD
+# Required repository variables: NOTIFY_TO, NOTIFY_FROM, MAIL_SERVER
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 13 * * *"
+
+jobs:
+  api_run:
+    runs-on: [self-hosted, windows]
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include:
+          - workspace: Application2
+            file: SAMPLEQA
+    env:
+      XRAY_CLIENT_ID: ${{ secrets.XRAY_CLIENT_ID }}
+      XRAY_CLIENT_SECRET: ${{ secrets.XRAY_CLIENT_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        working-directory: src/com/dst/systems
+        run: |
+          npm install
+          npx playwright install chromium
+
+      - name: Run tests
+        run: ./src/com/dst/systems/${{ matrix.workspace }}.bat ${{ matrix.file }}
+
+      - name: Archive test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.workspace }}-${{ matrix.file }} API Test Results
+          path: ./src/com/dst/systems/services/${{ matrix.workspace }}/results
+          retention-days: 7
+
+      - name: Send email
+        if: always()
+        uses: dawidd6/action-send-mail@v3
+        with:
+          server_address: ${{ vars.MAIL_SERVER }}
+          server_port: 25
+          username: ${{ secrets.MAIL_USERNAME }}
+          password: ${{ secrets.MAIL_PASSWORD }}
+          subject: ${{ matrix.workspace }} scheduled API run ${{ job.status }} for ${{ matrix.file }}
+          body: |
+            ${{ github.job }} in workflow ${{ github.workflow }} of ${{ github.repository }} finished with status ${{ job.status }}.
+            Results: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          to: ${{ vars.NOTIFY_TO }}
+          from: ${{ vars.NOTIFY_FROM }}

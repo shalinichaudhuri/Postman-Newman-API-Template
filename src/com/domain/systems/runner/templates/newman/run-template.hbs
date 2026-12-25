@@ -1,0 +1,719 @@
+<!DOCTYPE HTML>
+<html>
+<head>
+	<title>{{productname}} - {{runplatform}}</title>
+	<meta charset="UTF-8">
+	<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.1.3/css/bootstrap.min.css" integrity="sha384-MCw98/SFnGE8fJT3GXwEOngsV7Zt27NXFoaoApmYm81iuXoPkFOJwJ8ERdknLPMO" crossorigin="anonymous" />
+	<link rel="stylesheet" href="https://cdn.datatables.net/1.10.19/css/dataTables.bootstrap.min.css" />
+	<style>
+	
+		
+		body {
+			padding : 25px ;
+			font-family: "Roboto" sans-serif !important;
+		}
+
+		.nav-item .nav-link {
+			border-radius: 4px 4px 0 0 ;
+			background-color: rgba(183, 183,183, 0.3);
+		}
+		}
+		
+		.total-label {
+			padding-left: 10px;
+		}
+		
+		.total-value-fail {
+			font-weight: bold;
+			color: #d60606
+		}
+		
+		.total-value {
+			font-weight: bold;
+		}
+		
+		.header-label {
+			font-weight: bold;
+			font-size: 14;
+		}
+		
+		.header-value {
+			font-size: 14;
+		}
+		
+
+		
+		/* STYLES TO FIX TERRIBLE BOOTSTRAP LAYOUT */
+		.card {
+			padding: 0px;
+			margin: 15px;
+		}
+		#tables-container .row {
+			width: 100%;
+		}
+		div.dataTables_wrapper div.dataTables_length select {
+			margin: 0px 10px;
+		}
+		div.dataTables_wrapper div.dataTables_length,
+		div.dataTables_wrapper div.dataTables_filter {
+			float: left;
+		}
+		div.dataTables_wrapper div.dataTables_paginate ul.pagination {
+			float: right;
+		}
+		div.dataTables_wrapper div.dataTables_paginate ul.pagination li {
+			margin: 0px 10px;
+		}
+
+		.pull-left{
+		    float:left
+		}
+		.pull-right{
+		    float:right
+		}
+		.panel-group-header{
+		    border-bottom:2px solid #a9a9a9;
+		    margin-bottom:10px
+		}
+		.type-DELETE,.type-GET,.type-POST,.type-PUT {
+		    font-size:16px;
+		    font-weight:600;
+		    margin-right:5px;
+		    text-transform:uppercase
+		}
+		.type-GET{
+		    color:#3eb63e
+		}
+		.type-PUT{
+		    color:#4a90e2
+		}
+		.type-POST{
+		    color:#f5a623
+		}
+		.type-DELETE{
+		    2 color:#ed4b48
+		}
+		.widget{
+		    color:#fff;
+		    margin:0 0 25px;
+		    display:block;
+		    -webkit-border-radius:2px;
+		    -moz-border-radius:2px;
+		    border-radius:2px
+		}
+		.card,.icon-card,.mini-icon-card{
+		    display:inline-block
+		}
+		.widget .widget-heading{
+		    padding:7px 15px;
+		    -webkit-border-radius:2px 2px 0 0;
+		    -moz-border-radius:2px 2px 0 0;
+		    border-radius:2px 2px 0 0;
+		    text-align:center;
+		    color:#fff
+		}
+		.widget .widget-body{
+		    padding:10px 15px;
+		    font-size:36px;
+		    font-weight:300
+		}
+		.widget .widget-heading-red{
+		    background-color:#bd2d2a
+		}
+		.widget .widget-heading-gray{
+		    background-color:#2e3f44
+		}
+		.widget .widget-body-gray{
+		    background-color:#33464d
+		}
+		.widget .widget-heading-orange{
+		    background-color:#e08900
+		}
+		.widget .widget-body-orange{
+		    background-color:#f89800
+		}
+		.widget .widget-heading-lemon{
+		    background-color:#bdcc35
+		}
+		.widget .widget-body-lemon{
+		    background-color:#cddc39
+		}
+		.widget .widget-heading-blue{
+		    background-color:#35a9bf
+		}
+		.widget .widget-body-blue{
+		    background-color:#3cbcd5
+		}
+		.widget .widget-heading-green{
+		    background-color:#7daf42
+		}
+		.widget .widget-body-green{
+		    background-color:#8bc34a
+		}
+		.widget .widget-heading-pink{
+		    background-color:#ae1247
+		}
+		.widget .widget-body-pink{
+		    background-color:#e91e63
+		}
+		.widget .widget-heading-dark-blue{
+		    background-color:#226fb6
+		}
+		.widget .widget-body-dark-blue{
+		    background-color:#3096f3
+		}
+		.widget .widget-heading-yellow{
+		    background-color:#b5a520
+		}
+		.widget .widget-body-yellow{
+		    background-color:#f1dd2f
+		}
+		
+		.card{
+		    background:#fff;
+		    border-radius:2px;
+		    height:100%;
+		    margin:1rem;
+		    position:relative;
+		    width:100%;
+		    box-shadow:0 2px 2px 0 rgba(0,0,0,.14),0 3px 1px -2px rgba(0,0,0,.2),0 1px 5px 0 rgba(0,0,0,.12)
+		}
+		.icon-card{
+		    width:36px
+		}
+		.mini-icon-card{
+		    width:16px
+		}
+
+		.chart {
+			height: 250px;
+			margin: 50px 0px;
+			max-width: 500px;
+		}
+		#show-hide {
+			margin-bottom: 20px;
+		}
+		
+		pre {
+			max-height: 400px;
+			margin: 0px;
+			padding: 0px;
+		}
+		
+		ul {
+			list-style-type: none;
+		}
+		li {
+			margin-left: 20px;
+		}
+
+		.pad-bottom {
+			margin-bottom: 20px;
+		}
+		
+		.badge-padded {
+			padding: 5px;
+		}
+		.panel-group-header.hide {
+			display: none;
+		}
+		
+	</style>
+	<script src="https://code.jquery.com/jquery-3.3.1.slim.min.js" integrity="sha384-q8i/X+965DzO0rT7abK41JStQIAqVgRVzpbzo5smXKp4YfRvH+8abtTE1Pi6jizo" crossorigin="anonymous"></script>
+	<script src="https://cdn.datatables.net/1.10.19/js/jquery.dataTables.min.js"></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.3/umd/popper.min.js" integrity="sha384-ZMP7rVo3mIykV+2+9J3UJ46jBk0WLaUAdn689aCwoqbBJiSnjAK/l8WvCWPIPm49" crossorigin="anonymous"></script>
+	<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.1.3/js/bootstrap.min.js" integrity="sha384-ChfqqxuZUCnJSK3+MXmPNIyE6ZbWh2IMqE241rYiqJxyMiZ6OW/JmZQ5stwEULTy" crossorigin="anonymous"></script>
+	<script src="https://cdn.datatables.net/1.10.19/js/dataTables.bootstrap.min.js"></script>
+	<script src="https://canvasjs.com/assets/script/canvasjs.min.js"></script>
+	
+	
+	<script>
+		CanvasJS.addColorSet("defaults", [ "#d60606", "#2067d8", "#eded10" ]);
+		CanvasJS.addColorSet("allred", ["#d60606"]);
+		
+		var createChart = function(chartName, title, dataPoints, colorSet, chartType) {
+			var chart = new CanvasJS.Chart(chartName, {
+				theme: "light1", // "light1", "light2", "dark1", "dark2"
+				exportEnabled: false,
+				animationEnabled: false,
+				colorSet: colorSet,
+				title: {
+					text: title
+				},
+				data: [{
+					type: chartType,
+					startAngle: 45,
+					toolTipContent: "<b>{label}</b>: {y%}",
+					showInLegend: false,
+					legendText: "{label}",
+					indexLabelFontSize: 18,
+					indexLabel: chartType === "doughnut" ? "{y}" : "{y}",
+					dataPoints: dataPoints
+				}]
+			});
+			return chart;
+		};
+		
+		window.onload = function() {
+			
+			createChart("aggTestResults", 
+						"Success Rate",
+						[
+							{{#if (greater-than summary.stats.requestsFailed 0)}}{{/if}}
+							{{#if (greater-than summary.stats.requestsSuccessful 0)}}{{/if}}
+							{ y: {{summary.stats.requestsFailed}}, label: "Failed" },
+							{ y: {{summary.stats.requestsSuccessful}}, label: "Successful" }
+							{{#if (greater-than summary.stats.requestsUntested 0)}}
+								,{ y: {{summary.stats.requestsUntested}}, label: "Untested" }
+							{{/if}}
+						],
+						"defaults",
+						"doughnut").render();
+
+		
+/*			{{#if (greater-than this.summary.stats.requestsFailed 0)}}
+				createChart("responseCodeOverview", 
+							"Error Codes",
+							[
+								{{#each totals.responseCodeSummary}}
+									{ y: {{this}}, label: "{{@key}}" },
+								{{~/each}}
+							],
+							"allred",
+							"column").render();
+			{{/if}}
+				*/
+			
+		}
+								
+		$(document).ready(function() {
+			$('#errors-table').DataTable();
+			$('#untested-table').DataTable();
+			$('#timings-table').DataTable({
+				"order": [[0, "desc"]]
+			});
+
+			//parse json snippets into tabbed readable format
+			$.each($('pre.json'), function() {
+				var t = $(this).text();
+				if (t.indexOf("{") === 0 || t.indexOf("[") === 0) {
+					t = JSON.parse(t);
+					$(this).text(JSON.stringify(t, null, 2));
+				}
+			});
+		});
+
+		function togglePanels(showPanel, btn) {
+			if (showPanel == "all") {
+				$.each($('.panel-group-header'), function() {
+					$(this).removeClass('hide');
+				});
+			} else {
+				$.each($('.panel-group-header'), function() {
+					$(this).addClass('hide');
+				});
+				$.each($('.panel-group-header.'+showPanel), function() {
+					$(this).removeClass('hide');
+				});
+			}
+		}
+
+		
+//		$('body').on('click', '#show-hide button', function() {
+//			// buttons have an id of "show-[type]"
+//			// type will be all, success, error, untested
+//			console.log("here");
+//			var type = $(this).attr('id').split('-')[1];
+//			togglePanels(type);
+//		});
+//
+//		$('body').on('click', 'a[data-toggle=collapse]', function() {
+//			// show/hide individual panel when clicking on method
+//			console.log("there");
+//			$(this).parents('.panel-heading.card:first').siblings('.panel-collapse').toggleClass('show');
+//		});
+				
+	</script>
+</head>
+
+<body>
+	
+	<div id="main-title-container" class="container-fluid">
+		<div class="pad-bottom"><h3>Newman Test Results</h3></div>
+		<div class="row title pad-bottom justify-content-center">
+			<div class="col-sm-10">
+				<h1>{{productname}} - {{runplatform}}</h1>
+				<h3>{{runtime}}</h3>
+			</div>
+		</div>
+	</div>
+
+	
+	<div id="tiles-container" class="container-fluid">
+		<div id="success-count-panel" class="row justify-content-center" >
+			<div class="card col-sm-3 text-center">
+				<h4 class="card-header">Total</h4>
+				<div class="card-body" >
+					<div id="total-count-body" class="text-primary" style="height: 80px; max-width: 225px; margin: 0px auto;">
+						<font size="45">{{summary.stats.requestsTotal}}</font>
+					</div>
+				</div>
+			</div>
+			<div class="card col-sm-3 text-center">
+				<h4 class="card-header">Failed</h4>
+				<div class="card-body" >
+					<div id="failed-count-body" style="height: 80px; max-width: 225px; margin: 0px auto;">
+						{{#if (greater-than summary.stats.requestsFailed 0)}}
+							<font size="45" class="text-danger"><strong>{{summary.stats.requestsFailed}}</strong></font>
+						{{else}}
+							<font size="45">{{summary.stats.requestsFailed}}</font>
+						{{/if}}
+					</div>
+				</div>
+			</div>
+			<div class="card col-sm-3 text-center">
+				<h4 class="card-header">Untested</h4>
+				<div class="card-body">
+					<div id="untested-count-body"  style="height: 80px; max-width: 225px; margin: 0px auto;">
+					{{#if (greater-than summary.stats.requestsUntested 0)}}
+						<font size="45" class="text-warning"></strong>{{summary.stats.requestsUntested}}</strong></font>
+					{{else}}
+						<font size="45">{{summary.stats.requestsUntested}}</font>
+					{{/if}}	
+					</div>
+				</div>
+			</div>
+		</div>
+		
+		<br/>
+	</div>
+	
+	<div id="job-details-container" class="container-fluid pad-bottom">
+		<div class="row justify-content-center">
+			<div >
+				<ul class="list-group pad-bottom">
+					<li><span class="header-label">Platform:</span> <span class="header-value">{{platform}}</span></li>
+					<li><span class="header-label">Branch Tag:</span> <span class="header-value">{{buildtag}}<span></li>
+					<li><span class="header-label">Job:</span> <span class="header-value"><a href="../index.html" title="Job Test Results">{{jobname}}</a> (<a href="" target="_blank">console logs</a>)<span></li>
+				</ul>
+			</div>
+			<div class="col-sm-3" >
+				<ul class="list-group pad-bottom">
+					<li><a href="{{this.postmanfile}}">Postman file</a></li>
+					<li><a href="{{this.envfile}}">Environment file</a></li>
+					<li><a href="{{this.jsonoutfile}}">JSON (raw output)</a></li>
+				</ul>
+			</div>
+		</div>
+	</div>
+	
+	<br/>
+	
+	<div id="totals-container" class="container-fluid">
+		<div class="row justify-content-center">
+			<div id="aggregateTotals" class="card col-sm-3">
+				<div id="aggTestResults" style="height: 300px; max-width: 300px; margin: 0px auto;"></div>
+			</div>
+			<div class="col-sm-3" style="padding-left: 75px; margin-top: 20px">
+				<h5>Counts:</h5>
+				<span class="total-label">Total Assertions:</span> 
+				<span class="total-value">{{summary.stats.assertionsTotal}}</span> <br/>
+				
+				<span class="total-label">Failed Assertions:</span> 
+				{{#if (greater-than summary.stats.assertionsFailed 0)}}
+					<span class="total-value-fail">{{summary.stats.assertionsFailed}}</span> <br/><br/>
+				{{else}}
+					<span class="total-value">{{summary.stats.assertionsFailed}}</span> <br/><br/>
+				{{/if}}
+				
+				<h5>Response Times:</h5>
+				<span class="total-label">Total Time:</span> 
+				<span class="total-value">{{summary.stats.totalTime}} ms</span> <br/>
+				
+				<span class="total-label">Average:</span> 
+				{{#if (greater-than summary.stats.avgResponsTime 1100)}}
+					<span class="total-value-fail">{{summary.stats.avgResponsTime}} ms</span> <br/>
+				{{else}}
+					<span class="total-value">{{summary.stats.avgResponsTime}} ms</span> <br/>
+				{{/if}}
+
+				<span class="total-label">Longest Success:</span> 
+				{{#if (greater-than summary.stats.maxTimeSuccess 1400)}}
+					<span class="total-value">{{summary.stats.maxTimeSuccess}} ms</span> <br/>
+				{{else}}
+					<span class="total-value">{{summary.stats.maxTimeSuccess}} ms</span> <br/>
+				{{/if}}
+
+				<span class="total-label">Longest Failure:</span> 
+				{{#if (greater-than summary.stats.maxTimeError 1400)}}
+					<span class="total-value">{{summary.stats.maxTimeError}} ms</span> <br/>
+				{{else}}
+					<span class="total-value">{{summary.stats.maxTimeError}} ms</span> <br/>
+				{{/if}}
+
+			</div>
+			<div id="response-code-summary" class="card col-sm-3" style="padding: 10px;">
+				<h5>Response Code Summary</h5>
+				<table class="table table-condensed table-hover" style="margin-bottom:0">
+					<thead>
+						<tr>
+							<th>Code</th>
+							<th>Status</th>
+							<th>Count</th>
+						</tr>
+					</thead>
+					<tbody>
+						{{#each summary.responseCodeTotals}}
+							<tr>
+								<td>
+								{{#if (greater-than code 299)}}
+									<span class="total-value-fail">{{code}}</span>
+								{{else}}
+									{{code}}
+								{{/if}}
+								
+								</td>
+								<td>{{status}}</td>
+								<td>{{count}}</td>
+							</tr>
+						{{/each}}
+					</tbody>
+				</table>
+			
+			</div>
+			
+		</div>
+	</div>
+	
+	<br/><br/>
+	
+	<div id="full-details-content" class="container-fluid" style="margin-left: 15px; margin-right: 15px;">
+ 		<h3 style="padding-bottom: 10px;">Execution Details</h3>
+		<div style="padding-bottom: 30px;">
+			<button class="btn btn-light" onclick="togglePanels('all');">
+				Show All
+				<span class="badge badge-light">{{summary.stats.requestsTotal}}</span>
+			</button>
+			{{#if (greater-than summary.stats.requestsSuccessful 0)}}
+				<button class="btn btn-primary" onclick="togglePanels('success');">
+					Show Success
+					<span class="badge badge-primary">{{success-total summary.stats}}</span>
+				</button>
+			{{/if}}
+			{{#if (greater-than summary.stats.requestsFailed 0)}}
+				<button class="btn btn-danger" onclick="togglePanels('failed');">
+					Show Failed
+					<span class="badge badge-danger">{{summary.stats.requestsFailed}}</span>
+				</button>
+			{{/if}}
+			{{#if (greater-than summary.stats.requestsUntested 0)}}
+				<button class="btn btn-warning" onclick="togglePanels('untested');">
+					Show Untested
+					<span class="badge badge-warning">{{summary.stats.requestsUntested}}</span>
+				</button>
+			{{/if}}				
+		</div>
+		{{#each summary.testSummaries}}
+			<div class="panel-group panel-group-header pad-bottom {{#if (is-req-error this)}}failed{{else if (is-req-untested this)}}untested{{else}}success{{/if}}" id="collapse-request-{{id}}" role="tablist" aria-multiselectable="true">
+	
+				<div class="panel panel-default">
+					<div class="panel-heading card" role="tab" id="requestHead-{{id}}" style="margin: 0; padding: 10px;">
+						<h5 class="panel-title">
+							<a data-toggle="collapse" data-target="#requestData-{{id}}" href="#requestData-{{id}}" aria-controls="collapseOne" >
+								<span class="method type-{{verb}}">{{verb}}</span> - {{path}}
+							</a>
+							<div class="pull-right">
+								{{#if (greater-than responseCode 299)}}
+									<span title="Status Code" class="badge badge-padded badge-danger">{{responseCode}} response</span>
+								{{else}}
+									<span title="Status Code" class="badge badge-padded badge-light">{{responseCode}} response</span>
+								{{/if}}
+								{{#if (greater-than responseTime 1100)}}
+									<span class="badge badge-padded badge-danger">{{responseTime}} ms</span>
+								{{else}}
+									<span class="badge badge-padded badge-light">{{responseTime}} ms</span>
+								{{/if}}
+								<span class="badge badge-padded badge-light">{{responseSize}} bytes</span>
+							</div>
+						</h5>
+					</div>
+	
+					<div id="requestData-{{id}}" class="panel-collapse pad-bottom collapse" role="tabpanel" aria-labelledby="requestHead-{{id}}">
+						<br/><br/>
+						<div class="panel-body">
+							<div class="row pad-bottom">
+								<div class="card">
+									<div class="card-header"><h5>Assertions</h5></div>
+									<table class="table table-condensed table-hover" style="margin-bottom:0">
+										<tbody>
+											{{#if assertionSummaries.length}}
+												{{#each assertionSummaries}}
+													<tr>
+														<td>
+															{{iterationCount}}
+														</td>
+														<td>{{type}}</td>
+														<td>
+															{{error}}
+														</td>
+													</tr>
+												{{/each}}
+											{{else}} 
+												<tr><td>none</td></tr>
+											{{/if}}
+										</tbody>
+									</table>
+								</div>
+							</div>
+							<div class="row">
+								<div class="col-md-12" style="margin: 5px 0">
+									<h5>Request Details</h5>
+									<table class="table table-condensed table-hover" style="margin-bottom:0">
+										<tbody>
+											<tr>
+												<td>URL:</td><td><strong>{{url}}</strong></td>
+											</tr>
+											<tr>
+												<td>Execution ID:</td><td>{{id}}</td>
+											</tr>
+											<tr>
+												<td>Name:</td><td>{{name}}</td>
+											</tr>
+											<tr>
+												<td>Path:</td><td>{{path}}</td>
+											</tr>
+											<tr>
+												<td>Method:</td><td>{{verb}}</td>
+											</tr>
+											<tr>
+												<td>Cert Source:</td><td>{{certInfo.cert.src}}</td>
+											</tr>
+											<tr>
+												<td>Key Source:</td><td>{{certInfo.key.src}}</td>
+											</tr>
+											<tr>
+												<td>Assertion Count:</td><td>{{assertionsCount}}</td>
+											</tr>
+										</tbody>
+									</table>
+								</div>
+							</div>
+							
+							<div class="row pad-bottom">
+								<div class="col-md-6" style="margin: 5px 0">
+									<div class="card" style="margin:0">
+										<div class="card-header"><h5>Request Variables</h5></div>
+										<div class="card-body">
+											<h6>Path Params:</h6>
+											<ul>
+												{{#if reqParams.path}}
+													{{#each reqParams.path}}
+														<li><strong>{{this.key}}:</strong> {{this.value}}</li>
+													{{/each}}
+												{{else}}
+													<li>none</li>
+												{{/if}}
+											</ul>
+											
+											<h6>Header Params:</h6>
+											<ul>
+												{{#if reqParams.header}}
+													{{#each reqParams.header}}
+														<li><strong>{{this.key}}:</strong> {{this.value}}</li>
+													{{/each}}
+												{{else}}
+													<li>none</li> 
+												{{/if}}
+											</ul>
+											
+											<h6>Query Params:</h6>
+											<ul>
+												{{#if reqParams.query}}
+													{{#each reqParams.query}}
+														<li><strong>{{this.key}}:</strong> {{this.value}}</li>
+													{{/each}}
+												{{else}}
+													<li>none</li>
+												{{/if}}
+											</ul>
+										</div>
+									</div>
+								</div>
+								<div class="col-md-6" style="margin: 5px 0">
+									<div class="card" style="margin:0">
+										<div class="card-header"><h5>Request Body</h5></div>
+										<div class="card-body">
+											{{#if reqBody.raw}}
+												<pre class="json">{{reqBody.raw}}</pre> 
+											{{else}}
+												<h6>none</h6>
+											{{/if}}
+										</div>
+									</div>
+								</div>
+							</div>
+							<div class="row">
+								<div class="col-md-5" style="margin: 5px 0">
+									<table class="table table-condensed table-hover" style="margin-bottom:0">
+									<h5>Response Details</h5>
+										<tbody>
+											<tr>
+												<td>Response Code:</td><td>{{responseCode}}</td>
+											</tr>
+											<tr>
+												<td>Response Status:</td><td>{{responseStatus}}</td>
+											</tr>
+											<tr>
+												<td>Response Time:</td><td>{{responseTime}} ms</td>
+											</tr>
+											<tr>
+												<td>Response Size:</td><td>{{responseSize}} bytes</td>
+											</tr>
+											<tr>
+												<td>Failed Assertion Count:</td><td>{{assertionsFailed}}</td>
+											</tr>
+										</tbody>
+									</table>
+								</div>
+							</div>
+							<div class="row">
+								<div class="col-md-6" style="margin: 5px 0">
+									<div class="card" style="margin:0">
+										<div class="card-header"><h5>Response Headers</h5></div>
+										<div class="card-body">
+											<h6>Header Params:</h6>
+											<ul>
+												{{#if respParams.header}}
+													{{#each respParams.header}}
+														<li><strong>{{this.key}}:</strong> {{this.value}}</li>
+													{{/each}}
+												{{else}}
+													<li>none</li> 
+												{{/if}}
+											</ul>
+										</div>
+									</div>
+								</div>
+								<div class="col-md-6" style="margin: 5px 0">
+									<div class="card" style="margin:0">
+										<div class="card-header"><h5>Response Body</h5></div>
+										<div class="card-body">
+											{{#if respBody.raw}}
+												<pre class="json">{{respBody.raw}}</pre> 
+											{{else}}
+												<h6>none</h6>
+											{{/if}}
+										</div>
+									</div>
+								</div>
+							</div>	
+						</div>
+					</div>
+				</div>
+			</div>
+		{{/each}}
+	</div>
+		
+	
+</body>
+</html>

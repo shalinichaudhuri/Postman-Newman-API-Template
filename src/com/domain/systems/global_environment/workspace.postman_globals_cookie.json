@@ -1,0 +1,9 @@
+{
+  "id": "00000000-0000-0000-0000-000000000003",
+  "name": "workspace",
+  "values": [
+    { "key": "token", "value": "", "type": "any", "enabled": true },
+    { "key": "stickysession_cookie", "value": "", "type": "any", "enabled": true }
+  ],
+  "_postman_variable_scope": "globals"
+}

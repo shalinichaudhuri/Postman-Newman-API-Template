@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html xml:lang="en" lang="en">
+<head>
+	<title>Newman Test - {{buildtag}}</title>
+
+	<meta charset="utf-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<meta name="description" content="">
+	<meta name="viewport" content="initial-scale=1, maximum-scale=1, user-scalable=no" />
+
+	<!-- Angular Material style sheet -->
+	<link rel="stylesheet" href="https://ajax.googleapis.com/ajax/libs/angular_material/1.1.8/angular-material.min.css" />
+	<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700,400italic" />
+	<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" />
+	
+	<!-- <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/angular-material-data-table/0.10.10/md-data-table.min.css" /> -->
+	<!-- <link rel="stylesheet" href="file://Applications/MAMP/htdocs/di-demo/css/md-data-table.min.css" /> -->
+	<link rel="stylesheet" href="file:////../../build-scripts/templates/newman/md-data-table.min.css" />
+				
+	<script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.6.9/angular.min.js"></script>
+	<script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.6.9/angular-animate.min.js"></script>
+	<script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.6.9/angular-aria.min.js"></script>
+	<script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.6.9/angular-messages.min.js"></script>
+	<script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.6.9/angular-route.min.js"></script>
+	<!-- Angular Material Library -->
+	<script src="https://ajax.googleapis.com/ajax/libs/angular_material/1.1.8/angular-material.min.js"></script>
+
+	<script src="https://canvasjs.com/assets/script/canvasjs.min.js"></script>
+
+	<style type="text/css">
+	body {
+		margin: 20px;
+	}
+	ol, ul {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+	.chart {
+		height: 300px;
+		max-width: 500px;
+		min-width: 300px;
+	}
+	.fail {
+		color: #CC0000;
+	}
+	a.large {
+		font-size: 18px;
+		padding: 10px;
+	}
+
+	.panel {
+		padding: 20px;
+	}
+	#totals-container {
+		background-color: #FFF;
+		border: 1px solid #CCC;
+		box-shadow: 0 1px 3px 0 #CCC, 0 1px 1px 0 #CCC, 0 2px 1px -1px #CCC;
+		margin: 0 auto;
+		min-width: 1000px;
+		padding: 0px 10px;
+		width: 80%;
+	}
+	#result-summary {
+		margin: 25px;
+	}
+	#result-summary li {
+		margin: 5px 0px;
+	}
+
+	md-card {
+		width: 400px;
+	}
+	table {
+		border-collapse: collapse;
+		border-spacing: 0;
+	}
+	table th {
+		cursor: pointer;
+	}
+	table th, table td {
+		border: 1px solid black;
+		padding: 5px 10px;
+	}
+	table th {
+		text-align: left;
+	}
+	table th span {
+		float: left;
+		display: block;
+	}
+	table th .sorticon {
+		float: right;
+		height: 24px;
+		width: 24px;
+	}
+	table th md-icon.material-icons {
+		display: none;
+	}
+	table th.asc md-icon.material-icons.up,
+	table th.desc md-icon.material-icons.down {
+		display: inline-block;
+	}
+	table.table-striped tbody tr:nth-of-type(odd) {
+		background-color: #DDD;
+	}
+
+	
+	</style>
+
+	<script type="text/javascript">
+		CanvasJS.addColorSet("defaults", [ "#d60606", "#2067d8", "#eded10" ]);
+		CanvasJS.addColorSet("allred", ["#d60606"]);
+		
+		var createChart = function(chartName, title, dataPoints, colorSet, chartType) {
+			var chart = new CanvasJS.Chart(chartName, {
+				theme: "light1", // "light1", "light2", "dark1", "dark2"
+				exportEnabled: false,
+				animationEnabled: false,
+				colorSet: colorSet,
+				title: {
+					text: title
+				},
+				data: [{
+					type: chartType,
+					startAngle: 45,
+					toolTipContent: "<b>{label}</b>: {y%}",
+					showInLegend: false,
+					legendText: "{label}",
+					indexLabelFontSize: 18,
+					indexLabel: chartType === "doughnut" ? "{label} - {y}" : "{y}",
+					dataPoints: dataPoints
+				}]
+			});
+			return chart;
+		};
+
+		function sortTable(id, n) {
+			var i, j, x, y, shouldSwitch;
+			var table = document.getElementById(id);
+			var rows = table.rows;
+			var switching = true;
+			var switchcount = 0;
+			var dir = "asc"; 
+			
+			while (switching) {
+				switching = false;
+				
+				for (i = 0; i < (rows.length - 1); i++) {
+					shouldSwitch = false;
+					x = rows[i].getElementsByTagName("TD")[n].innerHTML.toLowerCase();
+					y = rows[i + 1].getElementsByTagName("TD")[n].innerHTML.toLowerCase();
+
+					if ((dir == "asc" && x > y) || (dir == "desc" && x < y) {
+						shouldSwitch= true;
+						break;
+					}
+				}
+				if (shouldSwitch) {
+					rows[i].parentNode.insertBefore(rows[i + 1], rows[i]);
+					switching = true;
+					switchcount ++;      
+				} else if (switchcount == 0 && dir == "asc") {
+					dir = "desc";
+					switching = true;
+				}
+			}
+		
+			var th = table.previousElementSibling.getElementsByTagName('TH');
+			for (j = 0; j < th.length; j++) {
+				th[j].classList.remove('desc','asc');
+				if (j == n) {
+					th[j].classList.add(dir);
+				}
+			}
+		}
+		
+		window.onload = function() {
+			
+			createChart("aggTestResults", 
+						"Success Rate",
+						[
+							{ y: {{totals.stats.requestsFailed}}, label: "Failed" },
+							{ y: ({{totals.stats.requestsTotal}} - {{totals.stats.requestsFailed}}), label: "Successful" }
+							{{#if (greater-than totals.stats.requestsUntested 0)}}
+								,{ y: {{totals.stats.requestsUntested}}, label: "Untested" }
+							{{/if}}
+						],
+						"defaults",
+						"doughnut").render();
+		
+			{{#if (greater-than this.totals.stats.requestsFailed 0)}}
+				createChart("responseCodeOverview", 
+							"Error Codes",
+							[
+								{{#each totals.responseCodeSummary}}
+									{ y: {{this}}, label: "{{@key}}" },
+								{{~/each}}
+							],
+							"allred",
+							"column").render();
+			{{/if}}
+				
+			{{#each run_history}}
+				createChart("{{@key}}", 
+							null,
+							[
+								{ y: {{this.summary.stats.requestsFailed}}, label: "Failed" },
+								{ y: ({{this.summary.stats.requestsTotal}} - {{this.summary.stats.requestsFailed}}), label: "Successful" }
+								{{#if (greater-than this.summary.stats.requestsUntested 0)}}
+									,{ y: {{this.summary.stats.requestsUntested}}, label: "Untested" }
+								{{/if}}
+							],
+							"defaults",
+							"doughnut").render();
+		
+			{{~/each}}
+
+			sortTable('responseTimesTbody', 0);
+		}						
+		
+		angular.module('summaryReportApp', ['ngMaterial'])
+			.controller('summaryReportCtrl', function($scope) {
+				console.log("SCOPE", $scope);
+
+			}
+		);
+	</script>
+
+</head>
+<body ng-app="summaryReportApp" ng-controller="summaryReportCtrl">
+	
+	<div id="main-title-container" class="container panel" layout="row" layout-align="start center">
+		<div>
+			<h1>API Aggregated Test Results</h1>
+			<p>Runtime: {{runtime}}</p>
+			<p><strong>Platform:</strong> {{platform}}</p>
+			<p><strong>Branch Tag:</strong> <span class="header-value">{{buildtag}}</p>
+			<p>Job Name: {{jobname}}</p>
+		</div>
+		<div style="text-align:center;" flex>
+			<a class="md-button md-raised large" href="javascript:;">View In Splunk</a>
+		</div>
+	</div>
+	
+
+	<div id="totals-container" class="container" layout="column" layout-gt-md="row" layout-align="space-around center">
+		<div id="aggTestResults" class="chart" flex></div>
+
+		<ul id="result-summary">
+			<li><h3>Counts</h3></li>
+			<li>Total Requests: <strong>{{totals.stats.requestsTotal}}</strong></li>
+			<li>Failed Requests: <strong class="fail">{{totals.stats.requestsFailed}}</strong></li>
+			<li>Untested Requests:
+				{{#if (greater-than totals.stats.requestsUntested 0)}}
+					<strong class="fail">{{totals.stats.requestsUntested}}</strong>
+				{{else}}
+					<strong>{{totals.stats.requestsUntested}}</strong>
+				{{/if}}
+			</li>
+			<li>&nbsp;</li>
+			<li>Total Assertions: <strong class="fail">{{totals.stats.assertionsTotal}}</strong></li>
+			<li>Failed Assertions:
+				{{#if (greater-than totals.stats.assertionsFailed 0)}}
+					<strong class="fail">{{totals.stats.assertionsFailed}}</strong>
+				{{else}}
+					<strong>{{totals.stats.assertionsFailed}}</strong>
+				{{/if}}
+			</li>
+			<li><h3>Response Times</h3></li>
+			<li>Average:
+				{{#if (greater-than totals.stats.avgResponsTime 1100)}}
+					<strong class="fail">{{totals.stats.avgResponsTime}} ms</strong>
+				{{else}}
+					<strong>{{totals.stats.avgResponsTime}} ms</strong>
+				{{/if}}
+			</li>
+			<li>Average Success:
+				{{#if (greater-than totals.stats.avgSuccessResponsTime 1100)}}
+					<strong class="fail">{{totals.stats.avgSuccessResponsTime}} ms</strong>
+				{{else}}
+					<strong>{{totals.stats.avgSuccessResponsTime}} ms</strong>
+				{{/if}}
+			</li>
+			<li>&nbsp;</li>
+			<li>Longest Success: <strong>{{totals.stats.maxTimeSuccess}} ms</strong></li>
+			<li>Longest Failure: <strong>{{totals.stats.maxTimeError}}</strong></li>
+		</ul>
+
+		{{#if (greater-than this.totals.stats.requestsFailed 0)}}
+		
+		<div id="responseCodeOverview" class="chart" flex></div>
+		
+		{{/if}}
+	</div>
+
+	<div id="individual-results-container" class="container">
+		<h2 class="panel">Individual API Product Test Results</h2>
+		
+		<div id="individual-response-panels" layout="row" flex layout-wrap layout-align="center">
+			{{#each run_history}}
+			<md-card>
+				<md-card-title>
+					<md-card-title-text>
+						<span class="md-headline">{{productname}}</span>
+						<span class="md-subhead">{{runplatform}}</span>
+					</md-card-title-text>
+				</md-card-title>
+				<md-card-content>
+					<div id="{{@key}}" class="chart"></div>
+				</md-card-content>
+				<md-card-actions layout="row" layout-align="center center">
+					<md-button ng-href="{{this.postmanfile}}">Postman</md-button>
+					<md-button ng-href="{{this.envfile}}">Env</md-button>
+					<md-button ng-href="{{this.jsonoutfile}}">Raw JSON</md-button>
+				</md-card-actions>
+			</md-card>
+			{{~/each}}
+		</div>
+	</div>
+	
+  <md-content style="margin-top: 50px;">
+    <md-tabs md-dynamic-height md-border-bottom>
+      <md-tab label="Error Summary">
+        <md-content class="md-padding">
+          <table class="table-striped">
+			  		<thead>
+			  			<tr>
+			  				<th onClick="sortTable('errorSummaryTbody', 0);">
+			  					<span>Product</span>
+									<div class="sorticon"><md-icon class="up">arrow_drop_up</md-icon>
+									<md-icon class="down">arrow_drop_down</md-icon></div>
+			  				</th>
+								<th onClick="sortTable('errorSummaryTbody', 1);">
+			  					<span>Environment</span>
+									<div class="sorticon"><md-icon class="up">arrow_drop_up</md-icon>
+									<md-icon class="down">arrow_drop_down</md-icon></div>
+			  				</th>
+								<th onClick="sortTable('errorSummaryTbody', 2);">
+			  					<span>Request</span>
+									<div class="sorticon"><md-icon class="up">arrow_drop_up</md-icon>
+									<md-icon class="down">arrow_drop_down</md-icon></div>
+			  				</th>
+								<th onClick="sortTable('errorSummaryTbody', 3);">
+			  					<span>Response Code</span>
+									<div class="sorticon"><md-icon class="up">arrow_drop_up</md-icon>
+									<md-icon class="down">arrow_drop_down</md-icon></div>
+			  				</th>
+								<th onClick="sortTable('errorSummaryTbody', 4);">
+			  					<span>Response Message</span>
+									<div class="sorticon"><md-icon class="up">arrow_drop_up</md-icon>
+									<md-icon class="down">arrow_drop_down</md-icon></div>
+			  				</th>
+								<th onClick="sortTable('errorSummaryTbody', 5);">
+			  					<span>Assertion Count</span>
+									<div class="sorticon"><md-icon class="up">arrow_drop_up</md-icon>
+									<md-icon class="down">arrow_drop_down</md-icon></div>
+			  				</th>
+								<th onClick="sortTable('errorSummaryTbody', 6);">
+			  					<span>Assertion Errors</span>
+									<div class="sorticon"><md-icon class="up">arrow_drop_up</md-icon>
+									<md-icon class="down">arrow_drop_down</md-icon></div>
+			  				</th>
+			  			</tr>
+			  		</thead>
+			  		<tbody id="errorSummaryTbody">
+			  			{{#each run_history as |value key|}}
+								{{#each summary.testSummaries}}
+									{{#if (is-req-error this)}}
+										<tr>
+											<td>{{value.productname}}</td>
+											<td>{{value.runplatform}}</td>
+											<td>{{verb}} {{this.path}}</td>
+											<td>{{responseCode}}</td>
+											<td>{{responseStatus}}</td>
+											<td>{{assertionsFailed}} of {{assertionsCount}} failed</td>
+											<td>
+												<ul>
+													{{#each assertionSummaries}}
+														<li>{{error}}</li>
+													{{/each}}
+												</ul>
+											</td>
+										</tr>
+									{{/if}}
+								{{/each}}
+							{{/each}}
+			  		</tbody>
+					</table>
+        </md-content>
+      </md-tab>
+      <md-tab label="Untested Requests">
+        <md-content class="md-padding">
+          <table class="table-striped">
+			  		<thead>
+			  			<tr>
+								<th onClick="sortTable('untestedRequestTbody', 0);">
+			  					<span>Assertion Count</span>
+									<div class="sorticon"><md-icon class="up">arrow_drop_up</md-icon>
+									<md-icon class="down">arrow_drop_down</md-icon></div>
+			  				</th>
+								<th onClick="sortTable('untestedRequestTbody', 1);">
+			  					<span>Product</span>
+									<div class="sorticon"><md-icon class="up">arrow_drop_up</md-icon>
+									<md-icon class="down">arrow_drop_down</md-icon></div>
+			  				</th>
+								<th onClick="sortTable('untestedRequestTbody', 2);">
+			  					<span>Environment</span>
+									<div class="sorticon"><md-icon class="up">arrow_drop_up</md-icon>
+									<md-icon class="down">arrow_drop_down</md-icon></div>
+			  				</th>
+								<th onClick="sortTable('untestedRequestTbody', 3);">
+			  					<span>Request</span>
+									<div class="sorticon"><md-icon class="up">arrow_drop_up</md-icon>
+									<md-icon class="down">arrow_drop_down</md-icon></div>
+			  				</th>
+								<th onClick="sortTable('untestedRequestTbody', 4);">
+			  					<span>Response Code</span>
+									<div class="sorticon"><md-icon class="up">arrow_drop_up</md-icon>
+									<md-icon class="down">arrow_drop_down</md-icon></div>
+			  				</th>
+								<th onClick="sortTable('untestedRequestTbody', 5);">
+			  					<span>Response Message</span>
+									<div class="sorticon"><md-icon class="up">arrow_drop_up</md-icon>
+									<md-icon class="down">arrow_drop_down</md-icon></div>
+			  				</th>
+							</tr>
+						</thead>
+						<tbody id="untestedRequestTbody">
+							{{#if (has-req-untested run_history)}}
+								{{#each run_history as |value key|}}
+									{{#each summary.testSummaries}}
+										{{#if (is-req-untested this)}}
+											<tr>
+												<td>{{assertionsCount}}</td>
+												<td>{{value.productname}}</td>
+												<td>{{value.runplatform}}</td>
+												<td>{{verb}} {{this.path}}</td>
+												<td>{{responseCode}}</td>
+												<td>{{responseStatus}}</td>
+											</tr>
+										{{/if}}
+									{{/each}}
+								{{/each}}
+							{{else}}	
+								<tr><td colspan="6">There are no untested requests.</td></tr>
+							{{/if}}
+			  		</tbody>
+					</table>
+        </md-content>
+      </md-tab>
+      <md-tab label="Response Times">
+        <md-content class="md-padding">
+			  	<table class="table-striped">
+			  		<thead>
+			  			<tr>
+								<th onClick="sortTable('responseTimesTbody', 0);">
+									<span>Response Time</span>
+									<div class="sorticon"><md-icon class="up">arrow_drop_up</md-icon>
+									<md-icon class="down">arrow_drop_down</md-icon></div>
+								</th>
+								<th onClick="sortTable('responseTimesTbody', 1);">
+									<span>Product</span>
+									<div class="sorticon"><md-icon class="up">arrow_drop_up</md-icon>
+									<md-icon class="down">arrow_drop_down</md-icon></div>
+								</th>
+								<th onClick="sortTable('responseTimesTbody', 2);">
+									<span>Environment</span>
+									<div class="sorticon"><md-icon class="up">arrow_drop_up</md-icon>
+									<md-icon class="down">arrow_drop_down</md-icon></div>
+								</th>
+								<th onClick="sortTable('responseTimesTbody', 3);">
+									<span>Request</span>
+									<div class="sorticon"><md-icon class="up">arrow_drop_up</md-icon>
+									<md-icon class="down">arrow_drop_down</md-icon></div>
+								</th>
+								<th onClick="sortTable('responseTimesTbody', 4);">
+									<span>Response Code</span>
+									<div class="sorticon"><md-icon class="up">arrow_drop_up</md-icon>
+									<md-icon class="down">arrow_drop_down</md-icon></div>
+								</th>
+							</tr>
+						</thead>
+						<tbody id="responseTimesTbody">
+						{{#each run_history as |value key|}}
+							{{#each summary.testSummaries}}
+								{{#if (is-req-success this)}}
+									<tr>
+										<td>
+											{{#if (greater-than responseTime 1100)}}
+												<span class="fail">{{responseTime}}</span>
+											{{else}}
+												<span>{{responseTime}}</span>
+											{{/if}}
+										</td>
+										<td>{{value.productname}}</td>
+										<td>{{value.runplatform}}</td>
+										<td>{{verb}} {{this.path}}</td>
+										<td>{{responseCode}}</td>
+									</tr>
+								{{/if}}
+							{{/each}}
+						{{/each}}
+			  		</tbody>
+					</table>
+        </md-content>
+      </md-tab>
+    </md-tabs>
+  </md-content>
+
+	
+	
+</body>
+</html>

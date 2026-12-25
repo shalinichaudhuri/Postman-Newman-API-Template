@@ -1,0 +1,435 @@
+<!DOCTYPE HTML>
+<html>
+<head>
+	<title>API Tests</title>
+	<meta charset="UTF-8">
+	<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.1.3/css/bootstrap.min.css" integrity="sha384-MCw98/SFnGE8fJT3GXwEOngsV7Zt27NXFoaoApmYm81iuXoPkFOJwJ8ERdknLPMO" crossorigin="anonymous" />
+	<link rel="stylesheet" href="https://cdn.datatables.net/1.10.19/css/dataTables.bootstrap.min.css" />
+	<style>
+		
+		body {
+			padding : 25px ;
+			font-family: "Roboto" sans-serif !important;
+		}
+
+		/* not active */
+		.nav-item .nav-link:not(.active) {
+			border-radius: 4px 4px 0 0 ;
+			background-color: rgba(183, 183, 183, 1.0);
+			color: white;
+		}
+
+		.nav-item .nav-link {
+			border-radius: 4px 4px 0 0 ;
+			background-color: rgba(183, 183,183, 0.3);
+		}
+		
+		.total-label {
+			padding-left: 10px;
+		}
+		
+		.total-value-fail {
+			font-weight: bold;
+			color: #d60606
+		}
+		
+		.total-value {
+			font-weight: bold;
+		}
+		
+		.header-label {
+			font-weight: bold;
+			font-size: 14;
+		}
+		
+		.header-value {
+			font-size: 14;
+		}
+
+		
+		/* STYLES TO FIX TERRIBLE BOOTSTRAP LAYOUT */
+		.card {
+			padding: 0px;
+			margin: 15px;
+		}
+		#tables-container .row {
+			width: 100%;
+		}
+		div.dataTables_wrapper div.dataTables_length select {
+			margin: 0px 10px;
+		}
+		div.dataTables_wrapper div.dataTables_length,
+		div.dataTables_wrapper div.dataTables_filter {
+			float: left;
+		}
+		div.dataTables_wrapper div.dataTables_paginate ul.pagination {
+			float: right;
+		}
+		div.dataTables_wrapper div.dataTables_paginate ul.pagination li {
+			margin: 0px 10px;
+		}
+
+		.pad-bottom {
+			margin-bottom: 20px;
+		}
+		
+	</style>
+	<script src="https://code.jquery.com/jquery-3.3.1.slim.min.js" integrity="sha384-q8i/X+965DzO0rT7abK41JStQIAqVgRVzpbzo5smXKp4YfRvH+8abtTE1Pi6jizo" crossorigin="anonymous"></script>
+	<script src="https://cdn.datatables.net/1.10.19/js/jquery.dataTables.min.js"></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.3/umd/popper.min.js" integrity="sha384-ZMP7rVo3mIykV+2+9J3UJ46jBk0WLaUAdn689aCwoqbBJiSnjAK/l8WvCWPIPm49" crossorigin="anonymous"></script>
+	<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.1.3/js/bootstrap.min.js" integrity="sha384-ChfqqxuZUCnJSK3+MXmPNIyE6ZbWh2IMqE241rYiqJxyMiZ6OW/JmZQ5stwEULTy" crossorigin="anonymous"></script>
+	<script src="https://cdn.datatables.net/1.10.19/js/dataTables.bootstrap.min.js"></script>
+	<script src="https://canvasjs.com/assets/script/canvasjs.min.js"></script>
+	
+	
+	<script>
+		CanvasJS.addColorSet("defaults", [ "#d60606", "#2067d8", "#eded10" ]);
+		CanvasJS.addColorSet("allred", ["#d60606"]);
+		
+		var createChart = function(chartName, title, dataPoints, colorSet, chartType) {
+			var chart = new CanvasJS.Chart(chartName, {
+				theme: "light1", // "light1", "light2", "dark1", "dark2"
+				exportEnabled: false,
+				animationEnabled: false,
+				colorSet: colorSet,
+				title: {
+					text: title
+				},
+				data: [{
+					type: chartType,
+					startAngle: 45,
+					toolTipContent: "<b>{label}</b>: {y%}",
+					showInLegend: false,
+					legendText: "{label}",
+					indexLabelFontSize: 18,
+					indexLabel: chartType === "doughnut" ? "{y}" : "{y}",
+					dataPoints: dataPoints
+				}]
+			});
+			return chart;
+		};
+		
+		window.onload = function() {
+			
+			createChart("aggTestResults", 
+						"Success Rate",
+						[
+							{{#if (greater-than totals.stats.requestsFailed 0)}}{{/if}}
+							{{#if (greater-than totals.stats.requestsSuccessful 0)}}{{/if}}
+							{ y: {{totals.stats.requestsFailed}}, label: "Failed" },
+							{ y: {{totals.stats.requestsSuccessful}}, label: "Successful" }
+							{{#if (greater-than totals.stats.requestsUntested 0)}}
+								,{ y: {{totals.stats.requestsUntested}}, label: "Untested" }
+							{{/if}}
+						],
+						"defaults",
+						"doughnut").render();
+		
+			{{#if (greater-than this.totals.stats.requestsFailed 0)}}
+				createChart("responseCodeOverview", 
+							"Status Codes",
+							[
+								{{#each totals.responseCodeSummary}}
+									{ y: {{this}}, label: "{{@key}}" },
+								{{/each}}
+							],
+							"allred",
+							"column").render();
+			{{/if}}
+				
+			{{#each run_history}}
+				
+				createChart("{{@key}}", 
+							null,
+							[
+								{{#if (greater-than summary.stats.requestsFailed 0)}}{{/if}}
+								{{#if (greater-than summary.stats.requestsSuccessful 0)}}{{/if}}
+								{ y: {{summary.stats.requestsFailed}}, label: "Failed" },
+								{ y: {{summary.stats.requestsSuccessful}}, label: "Successful" }
+								{{#if (greater-than this.summary.stats.requestsUntested 0)}}
+									,{ y: {{summary.stats.requestsUntested}}, label: "Untested" }
+								{{/if}}
+							],
+							"defaults",
+							"doughnut").render();
+		
+			{{/each}}
+		}
+								
+		$(document).ready(function() {
+			$('#errors-table').DataTable();
+			$('#untested-table').DataTable();
+			$('#timings-table').DataTable({
+				"order": [[0, "desc"]]
+			});
+		});
+				
+	</script>
+</head>
+
+<body>
+	<div id="main-title-container" class="container-fluid">
+		<div class="pad-bottom"><h3>Aggregated Newman Test Results</h3></div>
+		<div class="row title pad-bottom justify-content-center">
+			<div class="col-sm-10">
+				<h2>{{buildtag}}</h2>
+				<h2>{{platform}}</h2>
+				<h3>{{runtime}}</h3>
+			</div>
+		</div>
+	</div>
+	<br/>
+	
+	<div id="totals-container" class="container-fluid">
+		<div class="row justify-content-center">
+			<div id="aggregateTotals" class="col-sm-3">
+				<div id="aggTestResults" style="height: 300px; max-width: 300px; margin: 0px auto;"></div>
+			</div>
+			<div class="col-sm-3 align-middle">
+				<h5>Counts:</h5>
+				<span class="total-label">Total Requests:</span> <span class="total-value">{{totals.stats.requestsTotal}}</span> <br/>
+				<span class="total-label">Failed Requests:</span> <span class="total-value-fail">{{totals.stats.requestsFailed}}</span> <br/>
+				<span class="total-label">Untested Requests:</span> 
+				{{#if (greater-than totals.stats.requestsUntested 0)}}
+					<span class="total-value-fail">{{totals.stats.requestsUntested}}</span> <br/>
+				{{else}}
+					<span class="total-value">{{totals.stats.requestsUntested}}</span> <br/>
+				{{/if}}
+				<span class="total-label">Total Assertions:</span> <span class="total-value">{{totals.stats.assertionsTotal}}</span> <br/>
+				<span class="total-label">Failed Assertions:</span> 
+				{{#if (greater-than totals.stats.assertionsFailed 0)}}
+					<span class="total-value-fail">{{totals.stats.assertionsFailed}}</span> <br/>
+				{{else}}
+					<span class="total-value">{{totals.stats.assertionsFailed}}</span> <br/>
+				{{/if}}
+				<br/>
+				<h5>Response Times:</h5>
+				<span class="total-label">Average:</span> 
+				{{#if (greater-than totals.stats.avgResponsTime 1100)}}
+					<span class="total-value-fail">{{totals.stats.avgResponsTime}} ms</span> <br/>
+				{{else}}
+					<span class="total-value">{{totals.stats.avgResponsTime}} ms</span> <br/>
+				{{/if}}
+				<span class="total-label">Average Success:</span> 
+				{{#if (greater-than totals.stats.avgSuccessResponsTime 1100)}}
+					<span class="total-value-fail">{{totals.stats.avgSuccessResponsTime}} ms</span> <br/>
+				{{else}}
+					<span class="total-value">{{totals.stats.avgSuccessResponsTime}} ms</span> <br/>
+				{{/if}}
+				<span class="total-label">Longest Success:</span> 
+				{{#if (greater-than totals.stats.maxTimeSuccess 1400)}}
+					<span class="total-value">{{totals.stats.maxTimeSuccess}} ms</span> <br/>
+				{{else}}
+					<span class="total-value">{{totals.stats.maxTimeSuccess}} ms</span> <br/>
+				{{/if}}
+				<span class="total-label">Longest Failure:</span> 
+				{{#if (greater-than totals.stats.maxTimeError 1400)}}
+					<span class="total-value">{{totals.stats.maxTimeError}} ms</span> <br/>
+				{{else}}
+					<span class="total-value">{{totals.stats.maxTimeError}} ms</span> <br/>
+				{{/if}}
+					
+			</div>
+			{{#if (greater-than this.totals.stats.requestsFailed 0)}}
+				<div id="response-totals-col" class="col-sm-3">
+					<div id="responseCodeOverview" style="height: 300px; max-width: 300px; margin: 0px auto;"></div>
+				</div>
+			{{/if}}
+		</div>
+	</div>
+		
+		
+	<br/>
+	<br/>
+	<br/>
+	<br/>
+	
+	
+	<div id="individual-results-container" class="container-fluid">
+		<div class="row title">
+			<h3>Individual API Product Test Results</h3>
+		</div>
+		<div id="individual-response-panels" class="row justify-content-start" style="margin: 0 auto; width: 90%;" >
+			{{#each run_history}}
+				<div class="card col-lg-4 col-md-6" style="width: 300px; max-width: 300px;">
+					<a href="{{this.htmloutfile}}">
+						<h5 class="card-header">{{productname}}<br/>{{runplatform}}</h5>
+					</a>
+					<div class="card-body" >
+						<div id="{{@key}}" style="height: 200px; max-width: 400px; margin: 0px auto;"></div>
+					</div>
+					<div class="card-footer small">
+						<a href="{{this.postmanfile}}">Postman file</a> 
+						| <a href="{{this.envfile}}">Environment file</a> 
+						| <a href="{{this.jsonoutfile}}">JSON (raw output)</a>
+					</div>
+				</div>
+			{{/each}}
+		</div>
+	</div>
+
+	
+	<br/>
+	<br/>
+	<br/>
+	<br/>
+
+<!-- Error Summaries , Untested requests and response times are no yet implemented and hence commenting from template  -->
+<!--	
+	<div id="tables-container" class="container-fluid">
+		<div id="nav-header-row" class="row">
+			<ul class="nav nav-tabs">
+				<li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#errors-tab-content">Error Summary</a></li>
+				<li class="nav-item"><a class="nav-link" data-toggle="tab" href="#untested-tab-content">Untested Requests</a></li>
+				<li class="nav-item"><a class="nav-link" data-toggle="tab" href="#timings-tab-content">Response Times</a></li>
+			</ul>
+		</div>
+-->
+
+<!--
+		<div class="tab-content">
+			
+			<div id="errors-tab-content" class="tab-pane container-fluid active">
+				<div class="row title">
+					<h2>Error Summaries</h2>
+				</div>
+			
+				
+				<div id="errors-container" class="row">
+					<table id="errors-table" class="table table-striped table-bordered table-sm" cellspacing="0" width="100%">
+						<thead>
+							<tr>
+								<th>Product</th>
+								<th>Environment</th>
+								<th>Request</th>
+								<th>Response Code</th>
+								<th>Response Message</th>
+								<th>Assertion Count</th>
+								<th>Assertion Errors</th>
+							</tr>
+						</thead>
+						<tbody>
+							{{#each run_history as |value key|}}
+								{{#each summary.testSummaries}}
+									{{#if (is-req-error this)}}
+										<tr>
+											<td>{{value.productname}}</td>
+											<td>{{value.runplatform}}</td>
+											<td>{{verb}} {{this.path}}</td>
+											<td>{{responseCode}}</td>
+											<td>{{responseStatus}}</td>
+											<td>{{assertionsFailed}} of {{assertionsCount}} failed</td>
+											<td>
+											{{#if assertionSummaries}}
+												<ul>
+													{{#each assertionSummaries}}
+														<li><p><b>{{type}}</b></p></li>
+														<p>{{error}}</p>
+														</br>
+														</br>
+													{{/each}}
+												</ul>
+											{{else}}
+												none
+											{{/if}}
+											</td>
+										</tr>
+									{{/if}}
+								{{/each}}
+							{{/each}}
+						</tbody>
+					</table>
+				</div>
+			</div>
+			-->
+			<!-- END Error Summaries -->
+
+
+<!--			
+			<div id="untested-tab-content" class="tab-pane container-fluid fade">
+				<div class="row title">
+					<h2>Untested Requests</h2>
+				</div>
+				
+				<div id="untested-container" class="row">
+					<table id="untested-table" class="table table-striped table-bordered table-sm" cellspacing="0" width="100%">
+						<thead>
+							<tr>
+								<th>Assertion Count</th>
+								<th>Product</th>
+								<th>Environment</th>
+								<th>Request</th>
+								<th>Response Code</th>
+								<th>Response Message</th>
+							</tr>
+						</thead>
+						<tbody>
+							{{#each run_history as |value key|}}
+								{{#each summary.testSummaries}}
+									{{#if (is-req-untested this)}}
+										<tr>
+											<td>{{assertionsCount}}</td>
+											<td>{{value.productname}}</td>
+											<td>{{value.runplatform}}</td>
+											<td>{{verb}} {{this.path}}</td>
+											<td>{{responseCode}}</td>
+											<td>{{responseStatus}}</td>
+										</tr>
+									{{/if}}
+								{{/each}}
+							{{/each}}
+						</tbody>
+					</table>
+				</div>
+			</div>
+		-->	
+			<!-- END Untested Requests -->
+<!--			
+			<div id="timings-tab-content" class="tab-pane container-fluid fade">  
+				<div class="row title">
+					<h2>Successful Response Times</h2>
+				</div>
+				
+				<div id="timings-container" class="row">
+					<table id="timings-table" class="table table-striped table-bordered table-sm" cellspacing="0" width="100%">
+						<thead>
+							<tr>
+								<th class="sorting_desc">Response Time</th>
+								<th>Product</th>
+								<th>Environment</th>
+								<th>Request</th>
+								<th>Response Code</th>
+							</tr>
+						</thead>
+						<tbody>
+							{{#each run_history as |value key|}}
+								{{#each summary.testSummaries}}
+									{{#if (is-req-success this)}}
+										<tr>
+											<td>
+												{{#if (greater-than responseTime 1100)}}
+													<span class="total-value-fail">{{responseTime}}</span>
+												{{else}}
+													<span class="total-value">{{responseTime}}</span>
+												{{/if}}
+											</td>
+											<td>{{value.productname}}</td>
+											<td>{{value.runplatform}}</td>
+											<td>{{verb}} {{this.path}}</td>
+											<td>{{responseCode}}</td>
+										</tr>
+									{{/if}}
+								{{/each}}
+							{{/each}}
+						</tbody>
+					</table>
+				</div>
+			</div>
+			-->
+			<!-- END Response Times -->
+
+	<!--	</div>     -->
+
+	</div> <!-- close tables-container -->
+</body>
+</html>

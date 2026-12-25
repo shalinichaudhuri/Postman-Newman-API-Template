@@ -1,0 +1,26 @@
+{
+  "name": "api-automation-template",
+  "version": "1.0.0",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node ./utility/createSessionCookie.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "date-and-time": "^2.4.1",
+    "dotenv": "^16.4.5",
+    "exceljs": "^4.3.0",
+    "fetch": "^1.1.0",
+    "fs-extra": "^11.1.0",
+    "newman": "^6.1.1",
+    "newman-reporter-htmlextra": "^1.23.0",
+    "node-fetch": "^2.6.6",
+    "playwright": "^1.43.1",
+    "rmdir": "^1.2.0"
+  },
+  "dependencies": {
+    "newman-reporter-reload-globals": "file:custom-reporters/newman-reporter-reload-globals"
+  }
+}

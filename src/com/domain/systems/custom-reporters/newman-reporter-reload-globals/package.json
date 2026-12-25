@@ -1,0 +1,6 @@
+{
+  "name": "newman-reporter-reload-globals",
+  "version": "1.0.0",
+  "main": "index.js",
+  "keywords": ["newman-reporter"]
+}
