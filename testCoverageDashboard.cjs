@@ -7,7 +7,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const SERVICES_BASE = path.join(__dirname, 'src', 'com', 'dst', 'systems', 'services');
+const SERVICES_BASE = path.join(__dirname, 'src', 'com', 'domain', 'systems', 'services');
 const REPORTS_DIR = 'reports';
 const COVERAGE_DIR = path.join(REPORTS_DIR, 'coverage');
 

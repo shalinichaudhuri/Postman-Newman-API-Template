@@ -6,19 +6,19 @@ A reusable framework for running Postman collections with Newman across multiple
 
 ## Using this template
 
-1. **Create your repo** from this template (or copy the folder) and run `npm install` inside `src/com/dst/systems`, then `npx playwright install chromium`.
-2. **Rename the package path if desired.** The code lives in `src/com/dst/systems`. If you rename `dst`, update `testCoverageDashboard.cjs` (`SERVICES_BASE`) and the paths in `.github/workflows/*.yml`.
-3. **Define your workspaces.** Each workspace is a folder under `src/com/dst/systems/services/<Workspace>/` with `postman-Collections/`, `environment/`, `data/<MFA|MFB|MFD>/` and `exe_priority_set/`. `Application2` contains a working sample; the other folders are empty skeletons (`.gitkeep`). Rename, add or remove workspaces as needed, and add a matching `<Workspace>.bat` and entry in `testCoverageDashboard.cjs` (`SERVICES`).
-4. **Add environment files.** For each workspace copy `src/com/dst/systems/env/<Workspace>/.env.<ENV>.example` to `.env.<ENV>` and fill in `URL`, `IDP`, `User`, `Password`, `stickysessioncookieName`. Real `.env.*` files are gitignored.
+1. **Create your repo** from this template (or copy the folder) and run `npm install` inside `src/com/domain/systems`, then `npx playwright install chromium`.
+2. **Rename the package path if desired.** The code lives in `src/com/domain/systems`. If you rename `domain`, update `testCoverageDashboard.cjs` (`SERVICES_BASE`) and the paths in `.github/workflows/*.yml`.
+3. **Define your workspaces.** Each workspace is a folder under `src/com/domain/systems/services/<Workspace>/` with `postman-Collections/`, `environment/`, `data/<MFA|MFB|MFD>/` and `exe_priority_set/`. `Application2` contains a working sample; the other folders are empty skeletons (`.gitkeep`). Rename, add or remove workspaces as needed, and add a matching `<Workspace>.bat` and entry in `testCoverageDashboard.cjs` (`SERVICES`).
+4. **Add environment files.** For each workspace copy `src/com/domain/systems/env/<Workspace>/.env.<ENV>.example` to `.env.<ENV>` and fill in `URL`, `IDP`, `User`, `Password`, `stickysessioncookieName`. Real `.env.*` files are gitignored.
 5. **Add your Postman collections and environments.** Export them into `postman-Collections/` and `environment/`. Use placeholders for anything secret and keep real values out of git (inject them at run time).
-6. **Describe the run in `exe_priority_set/<ENV>.xlsx`.** One sheet per run type (e.g. `Regression`). Header row, then one row per collection folder with columns: `apiname` (collection folder name), `jsonPath`, `dataPath`, `envPath`, `globalEnvPath`, `Run` (`YES` to execute), `ticketId` (Xray Test Execution key). Paths are relative to `src/com/dst/systems`. See `services/Application2/exe_priority_set/SAMPLEQA.xlsx`.
+6. **Describe the run in `exe_priority_set/<ENV>.xlsx`.** One sheet per run type (e.g. `Regression`). Header row, then one row per collection folder with columns: `apiname` (collection folder name), `jsonPath`, `dataPath`, `envPath`, `globalEnvPath`, `Run` (`YES` to execute), `ticketId` (Xray Test Execution key). Paths are relative to `src/com/domain/systems`. See `services/Application2/exe_priority_set/SAMPLEQA.xlsx`.
 7. **Tag assertions with test keys.** Name each `pm.test` as `"<description> || PROJ-123"`; the part after `||` is the Xray test key reported by the runner.
 8. **Configure secrets** (see below) and run locally or via GitHub Actions.
 
 ### Running the sample
 
 ```bash
-cd src/com/dst/systems
+cd src/com/domain/systems
 node ./utility/createToken.js Application2 SAMPLEQA Regression
 node ./runner/report-postman-results.js Application2
 ```
@@ -30,9 +30,9 @@ Workspaces are generic placeholders `Application1` ... `Application7`. Rename th
 
 | Where | Item |
 |---|---|
-| `src/com/dst/systems/<ApplicationN>.bat` | launcher that passes the name to `createToken.js` and `report-postman-results.js` |
-| `src/com/dst/systems/env/<ApplicationN>/` | `.env.<ENV>.example` login details |
-| `src/com/dst/systems/services/<ApplicationN>/` | `data/`, `environment/`, `exe_priority_set/`, `postman-Collections/` |
+| `src/com/domain/systems/<ApplicationN>.bat` | launcher that passes the name to `createToken.js` and `report-postman-results.js` |
+| `src/com/domain/systems/env/<ApplicationN>/` | `.env.<ENV>.example` login details |
+| `src/com/domain/systems/services/<ApplicationN>/` | `data/`, `environment/`, `exe_priority_set/`, `postman-Collections/` |
 | `.github/workflows/manual-run.yml` | `Workspace` input options and default |
 | `.github/workflows/scheduled-run.yml` | `matrix.include` entries |
 | `testCoverageDashboard.cjs` | `SERVICES` keys, names and descriptions |

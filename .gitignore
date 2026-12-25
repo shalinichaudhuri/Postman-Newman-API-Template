@@ -1,5 +1,6 @@
 node_modules/
 results/
 .env.local
-src/com/dst/systems/env/**/.env.*
-!src/com/dst/systems/env/**/.env.*.example
+src/com/domain/systems/env/**/.env.*
+!src/com/domain/systems/env/**/.env.*.example
+.DS_Store
